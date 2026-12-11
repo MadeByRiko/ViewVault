@@ -12,12 +12,8 @@ export default async function SharedRoomPage({ params }: {
   const valid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
   const supabase = await createClient();
   const { data: room } = valid
-    ? await supabase.from("rooms_with_stats")
-        .select("id, name")
-        .eq("id", id)
-        .eq("visibility", "public")
-        .eq("is_active", true)
-        .maybeSingle()
+    ? await supabase.rpc("get_shared_public_room", { p_room_id: id })
+        .maybeSingle<{ id: string; name: string }>()
     : { data: null };
 
   return (
